@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import date
 from pathlib import Path
 import sqlite3
@@ -10,12 +10,16 @@ from pydantic import BaseModel, Field
 DB_PATH = Path(__file__).resolve().parent.parent / "lifeos.db"
 
 
-def connect() -> sqlite3.Connection:
-    """Open a SQLite connection with row access by column name."""
+@contextmanager
+def connect():
+    """Yield a configured SQLite connection and always close it."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    try:
+        yield conn
+    finally:
+        conn.close()
 
 
 def init_db() -> None:
