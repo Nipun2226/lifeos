@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+lifeos.db
+.pytest_cache/
+.coverage
+.env
